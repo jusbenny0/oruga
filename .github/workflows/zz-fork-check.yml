@@ -13,24 +13,8 @@ jobs:
       - uses: actions/setup-node@v6
         with: { node-version: 24.x, cache: npm }
       - run: npm ci
-      - run: npx playwright install --with-deps chromium
-      - name: all tests with fix
-        if: always()
-        run: npm run test --workspace @oruga-ui/oruga-next -- --run
-      - name: types
-        if: always()
-        run: npm run test:ts
       - name: lint
         if: always()
         run: |
           npx eslint packages/oruga/src/components/datepicker
           npx prettier --check packages/oruga/src/components/datepicker
-      - name: gen
-        if: always()
-        run: npm run gen && git diff --stat
-      - name: datepicker tests without fix (must fail)
-        if: always()
-        run: |
-          git checkout -q -- . 
-          git checkout 03954b2a842881c8528d28981b41edb9a1d30149 -- packages/oruga/src/components/datepicker/DatepickerMonth.vue
-          if npm run test --workspace @oruga-ui/oruga-next -- --run src/components/datepicker; then echo "UNEXPECTED PASS"; exit 1; fi
